@@ -49,7 +49,8 @@
 ;-----------------------------------------
 ; OneNote: カスタムスクロールと移動
 ;-----------------------------------------
-    ; F13またはShiftとの組み合わせでカーソル移動
+#HotIf WinActive("ahk_exe ONENOTE.EXE")
+    ; F13との組み合わせでカーソル移動
     F13 & i::DllCall("keybd_event", "UInt", 0x26, "UInt", 0, "UInt", 1, "Ptr", 0) ; F13 + I → 上へ
     F13 & k::DllCall("keybd_event", "UInt", 0x28, "UInt", 0, "UInt", 1, "Ptr", 0) ; F13 + K → 下へ
     F13 & WheelUp::Send "^{PgUp}"       ; F13 + ホイール上   → 上のページへ
