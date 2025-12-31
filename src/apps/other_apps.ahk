@@ -20,8 +20,8 @@ Shift:: {
 }
 
 ; 閲覧履歴の戻る/進む
-!Left:: Send "^{]}"  ; 戻る
-!Right:: Send "^{[}" ; 進む
+!Left:: Send "^{[}"  ; 戻る
+!Right:: Send "^{]}" ; 進む
 #HotIf
 
 #HotIf WinActive("ahk_exe Cursor.exe")
