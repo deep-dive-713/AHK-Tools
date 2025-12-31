@@ -78,9 +78,9 @@ try {
     exe_path := "C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"
     script_path := A_ScriptDir "\src\apps\word_ppt.ahk"
     ; script_path := A_ScriptDir "\src\apps\word_ppt_2016.ahk" ; Office2016用
-    
-    Run '"' exe_path '" "' script_path '"',, "Hide", &WordPptPID
-    
+
+    Run '"' exe_path '" "' script_path '"', , "Hide", &WordPptPID
+
     ; for debug
     ; if !WordPptPID {
     ;     MsgBox "PID取得失敗"
@@ -98,8 +98,8 @@ OnExit ExitHandler
 ; 終了処理
 ; =========================================
 ExitSub:
-ExitHandler(ExitReason, ExitCode) {
-    global WordPptPID
-    if WordPptPID
-        ProcessClose WordPptPID
-}
+    ExitHandler(ExitReason, ExitCode) {
+        global WordPptPID
+        if WordPptPID
+            ProcessClose WordPptPID
+    }

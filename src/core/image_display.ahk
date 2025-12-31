@@ -1,6 +1,6 @@
 ;==============================================================================
 ; 画像表示スクリプト
-; 
+;
 ; 機能：
 ;   - Windows + Alt + L で2枚のキーマップ画像を表示
 ;   - マルチモニター対応（メイン/サブディスプレイで異なるDPI処理）
@@ -17,7 +17,7 @@
     ;--------------------------------------------------------------------------
     ; モニター数を取得
     MonitorCount := MonitorGetCount()
-    
+
     ; 画像ファイルのパス設定
     imagePath0 := "C:\Users\deep_dive_\Documents\AutoHotKey\assets\images\layer0-2.jpg"
     imagePath1 := "C:\Users\deep_dive_\Documents\AutoHotKey\assets\images\layer3-5.jpg"
@@ -28,12 +28,12 @@
     tempGui := Gui()
     pic0 := tempGui.AddPicture(, imagePath0)
     pic1 := tempGui.AddPicture(, imagePath1)
-    
+
     tempGui.Show("Hide")
     pic0.GetPos(&x0, &y0, &width0, &height0)
     pic1.GetPos(&x1, &y1, &width1, &height1)
     tempGui.Destroy()
-    
+
     ;--------------------------------------------------------------------------
     ; モニター設定と画像位置の計算
     ;--------------------------------------------------------------------------
@@ -41,10 +41,10 @@
         ; サブディスプレイ用の設定
         MonitorGetWorkArea(2, &Left, &Top, &Right, &Bottom)
         monitorInfo := { left: Left, top: Top, right: Right, bottom: Bottom }
-        
+
         ; サブディスプレイのDPIスケールを取得
         hMonitor := DllCall("MonitorFromPoint", "int64", 0, "uint", 1, "ptr")
-        DllCall("Shcore.dll\GetDpiForMonitor", "ptr", hMonitor, "int", 0, "uint*", &dpiX:=0, "uint*", &dpiY:=0)
+        DllCall("Shcore.dll\GetDpiForMonitor", "ptr", hMonitor, "int", 0, "uint*", &dpiX := 0, "uint*", &dpiY := 0)
         dpiScale := dpiX / 96
 
         positions := CalculateImagePositions(monitorInfo, width0, height0, width1, height1, dpiScale)
@@ -55,9 +55,9 @@
 
         ; メインディスプレイのDPIスケールを取得
         hMonitor := DllCall("MonitorFromPoint", "int64", 0, "uint", 0, "ptr")
-        DllCall("Shcore.dll\GetDpiForMonitor", "ptr", hMonitor, "int", 0, "uint*", &dpiX:=0, "uint*", &dpiY:=0)
+        DllCall("Shcore.dll\GetDpiForMonitor", "ptr", hMonitor, "int", 0, "uint*", &dpiX := 0, "uint*", &dpiY := 0)
         dpiScale := dpiX / 96
-        
+
         positions := CalculateImagePositions(monitorInfo, width0, height0, width1, height1, 2)
     }
 
@@ -69,13 +69,13 @@
     Layer1.Opt("+AlwaysOnTop -Caption")
     Layer1.AddPicture(Format("w{1} h{2}", positions.width0, positions.height0), imagePath0)
     Layer1.Show(Format("x{1} y{2} w{3} h{4}", positions.x1, positions.y1, positions.width0, positions.height0))
-    
+
     ; 2枚目の画像を表示
     Layer2 := Gui()
     Layer2.Opt("+AlwaysOnTop -Caption")
     Layer2.AddPicture(Format("w{1} h{2}", positions.width1, positions.height1), imagePath1)
     Layer2.Show(Format("x{1} y{2} w{3} h{4}", positions.x2, positions.y2, positions.width1, positions.height1))
-    
+
     ; デバッグ情報（必要に応じてコメントを解除）
     ; MsgBox positions.debugInfo
 
@@ -108,9 +108,9 @@ CalculateImagePositions(monitorInfo, width0, height0, width1, height1, dpiScale 
     eff_monitorHeight := monitorHeight / dpiScale
 
     ; 画像サイズを整数に丸める
-    roundWidth0  := Round(width0)
+    roundWidth0 := Round(width0)
     roundHeight0 := Round(height0)
-    roundWidth1  := Round(width1)
+    roundWidth1 := Round(width1)
     roundHeight1 := Round(height1)
 
     ; 2枚の画像の合計幅と配置位置を計算
@@ -132,7 +132,7 @@ CalculateImagePositions(monitorInfo, width0, height0, width1, height1, dpiScale 
         y2: yPos2,
         totalWidth: totalWidth,
         debugInfo: Format(
-            "モニターサイズ: {1}x{2}`nモニター座標: Left={3}, Top={4}, Right={5}, Bottom={6}`n" 
+            "モニターサイズ: {1}x{2}`nモニター座標: Left={3}, Top={4}, Right={5}, Bottom={6}`n"
             "画像1サイズ: {7}x{8}`n画像2サイズ: {9}x{10}`n合計幅: {11}`n"
             "画像1位置: x={12}, y={13}`n画像2位置: x={14}, y={15}",
             monitorWidth, monitorHeight,

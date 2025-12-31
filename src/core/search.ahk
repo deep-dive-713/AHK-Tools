@@ -14,7 +14,7 @@ search() {
     ; クリップボードの内容をバックアップ
     bk := ClipboardAll()
     A_Clipboard := ""
-    
+
     ; 選択テキストをクリップボードにコピー
     Send "^c"
     Sleep 50                        ; クリップボードの操作完了を待つ
@@ -24,19 +24,19 @@ search() {
         A_Clipboard := bk           ; クリップボードを復元
         return
     }
-    
+
     ; クリップボードの内容を整形
     selectedText := Trim(A_Clipboard)  ; 文字列の前後のスペース、タブ、改行を削除
-    
+
     ; パス情報を分解
-    SplitPath selectedText, &name, &dir, & ext, &noext, &drive  ; Trim後のselectedTextを使用
-    
+    SplitPath selectedText, &name, &dir, &ext, &noext, &drive  ; Trim後のselectedTextを使用
+
     ; テキストの種類を判定して適切な処理を実行
     if (InStr(selectedText, "http://") = 1
-        || InStr(selectedText, "https://") = 1
-        || InStr(selectedText, "www.") = 1
-        || InStr(selectedText, "ttp://") = 1
-        || InStr(selectedText, "ttps://") = 1
+    || InStr(selectedText, "https://") = 1
+    || InStr(selectedText, "www.") = 1
+    || InStr(selectedText, "ttp://") = 1
+    || InStr(selectedText, "ttps://") = 1
     ) {
         doWeb(selectedText, drive, dir)
     } else if (drive != "") {
@@ -46,7 +46,7 @@ search() {
         ; その他の文字列はGoogle検索
         doWeb(selectedText, drive, dir)
     }
-    
+
     ; クリップボードを元の状態に復元
     A_Clipboard := bk
 }

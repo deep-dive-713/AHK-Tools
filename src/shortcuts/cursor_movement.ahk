@@ -8,18 +8,18 @@
 ; デフォルト設定（IJKL配列）
 ;=========================================
 ; カーソルキー
-F13 & l::Send "{Blind}{Right}"      ; F13 + l → 右カーソル移動
-F13 & j::Send "{Blind}{Left}"       ; F13 + j → 左カーソル移動
-F13 & i::Send "{Blind}{Up}"         ; F13 + i → 上カーソル移動
-F13 & k::Send "{Blind}{Down}"       ; F13 + k → 下カーソル移動
+F13 & l:: Send "{Blind}{Right}"      ; F13 + l → 右カーソル移動
+F13 & j:: Send "{Blind}{Left}"       ; F13 + j → 左カーソル移動
+F13 & i:: Send "{Blind}{Up}"         ; F13 + i → 上カーソル移動
+F13 & k:: Send "{Blind}{Down}"       ; F13 + k → 下カーソル移動
 
 ; 行頭・行末
-F13 & h::Send "{Blind}{Home}"       ; F13 + h → 行頭へ移動
-F13 & `;::Send "{Blind}{End}"       ; F13 + ; → 行末へ移動
+F13 & h:: Send "{Blind}{Home}"       ; F13 + h → 行頭へ移動
+F13 & `;:: Send "{Blind}{End}"       ; F13 + ; → 行末へ移動
 
 ; 文節移動
-F13 & y::Send "{Blind}^{Left}"      ; F13 + y → 前の単語の先頭へ
-F13 & u::Send "{Blind}^{Right}"     ; F13 + u → 次の単語の先頭へ
+F13 & y:: Send "{Blind}^{Left}"      ; F13 + y → 前の単語の先頭へ
+F13 & u:: Send "{Blind}^{Right}"     ; F13 + u → 次の単語の先頭へ
 
 ; その他の機能キー
 F13 & Space:: {                     ; F13 + Space   → Enter

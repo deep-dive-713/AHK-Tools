@@ -5,11 +5,11 @@
 ; 入力しづらい記号をより簡単に入力できるようにカスタマイズ
 
 ; ダブルクォート (") の入力
-F13 & 7::Send '""'                  ; F13 + 7 → "
+F13 & 7:: Send '""'                  ; F13 + 7 → "
 
 ; 角括弧・波括弧の入力
 F13 & 8:: {                         ; F13 + 8 → [ または { を入力
-    if GetKeyState("Shift") {       ; 
+    if GetKeyState("Shift") {       ;
         Send "{{}"                  ; Shift + F13 + 8 → {
         return
     }
@@ -17,11 +17,9 @@ F13 & 8:: {                         ; F13 + 8 → [ または { を入力
 }
 
 F13 & 9:: {                         ; F13 + 9 → ] または } を入力
-    if GetKeyState("Shift") {       ; 
+    if GetKeyState("Shift") {       ;
         Send "{}}"                  ; Shift + F13 + 9 → }
         return
     }
     Send "{]}"                      ;         F13 + 9 → ]
 }
-
-

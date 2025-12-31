@@ -49,11 +49,11 @@ InitializeUpdateCheck()
 ;=========================================
 WriteLog(message, isError = false) {
     global LOG_DIR, ERROR_LOG, DEBUG_LOG
-    
+
     ; タイムスタンプの生成
-    FormatTime, timestamp,, yyyy-MM-dd HH:mm:ss
+    FormatTime, timestamp, , yyyy - MM - dd HH: mm: ss
     logMessage = %timestamp% - %message%`n
-    
+
     ; ログファイルの選択とメッセージの書き込み
     logFile := isError ? ERROR_LOG : DEBUG_LOG
     FileAppend, %logMessage%, %logFile%
@@ -81,7 +81,7 @@ InitializeUpdateCheck() {
     WriteLog("Initializing update check system")
 
     ; 定期チェックを設定
-    WriteLog("Setting timer for: " . CHECK_INTERVAL_HOURS . " h") 
+    WriteLog("Setting timer for: " . CHECK_INTERVAL_HOURS . " h")
     SetTimer, CheckUpdateWithInterval, %CHECK_INTERVAL_MS%  ; %を追加
 }
 
@@ -91,148 +91,148 @@ InitializeUpdateCheck() {
 CheckUpdateWithInterval:
     ; WriteLog("Running scheduled update check") ; debug
     CheckUpdate()
-return
+    return
 
-; GitHubから最新バージョンを取得してチェックする関数
-CheckUpdate() {
-    try {
-        ; WriteLog("Starting update check") ; debug
-        
-        url := "https://api.github.com/repos/deep-dive-713/AHK-Tools/releases"
-        tmpFile := A_ScriptDir . "\temp_release.json"
+    ; GitHubから最新バージョンを取得してチェックする関数
+    CheckUpdate() {
+        try {
+            ; WriteLog("Starting update check") ; debug
 
-        ; APIリクエストヘッダーの設定
-        whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
-        whr.Open("GET", url, true)
-        whr.SetRequestHeader("User-Agent", "AHK-Tools")
-        
-        ; WriteLog("Sending API request") ; debug
-        whr.Send()
-        whr.WaitForResponse()
-        
-        ; レスポンスヘッダーのチェック
-        remainingRequests := whr.GetResponseHeader("X-RateLimit-Remaining")
-        ; WriteLog("Remaining API requests: " . remainingRequests)  ; debug
-        
-        if (whr.Status = 403) {
-            WriteLog("Rate limit exceeded. Status: " . whr.Status, true)
-            return
-        }
-        
-        responseText := whr.ResponseText
-        ; レスポンスの内容確認
-        ; WriteLog("Response received: " . (responseText ? "Yes" : "No"))  ; debug
-        
-        ; JSONとしてパース
-        releases := JSON.Load(responseText)
-        if (!releases || !releases.Length()) {
-            throw "No releases found"
-        }
+            url := "https://api.github.com/repos/deep-dive-713/AHK-Tools/releases"
+            tmpFile := A_ScriptDir . "\temp_release.json"
 
-        ; 最新リリースの情報を取得
-        latestRelease := releases[1]
-        tag := latestRelease.tag_name
-        isPrerelease := latestRelease.prerelease
-        releaseNotes := latestRelease.body
-        
-        ; バージョン番号の抽出
-        latestVersion := RegExReplace(tag, "^v")
-        
-        WriteLog("Latest version: " . latestVersion)
-        WriteLog("Is prerelease: " . (isPrerelease ? "Yes" : "No"))
-        WriteLog("Current version: " . VERSION)
-        
-        if (latestVersion != VERSION) {
-            ShowUpdateNotification(latestVersion, releaseNotes, isPrerelease)
+            ; APIリクエストヘッダーの設定
+            whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
+            whr.Open("GET", url, true)
+            whr.SetRequestHeader("User-Agent", "AHK-Tools")
+
+            ; WriteLog("Sending API request") ; debug
+            whr.Send()
+            whr.WaitForResponse()
+
+            ; レスポンスヘッダーのチェック
+            remainingRequests := whr.GetResponseHeader("X-RateLimit-Remaining")
+            ; WriteLog("Remaining API requests: " . remainingRequests)  ; debug
+
+            if (whr.Status = 403) {
+                WriteLog("Rate limit exceeded. Status: " . whr.Status, true)
+                return
+            }
+
+            responseText := whr.ResponseText
+            ; レスポンスの内容確認
+            ; WriteLog("Response received: " . (responseText ? "Yes" : "No"))  ; debug
+
+            ; JSONとしてパース
+            releases := JSON.Load(responseText)
+            if (!releases || !releases.Length()) {
+                throw "No releases found"
+            }
+
+            ; 最新リリースの情報を取得
+            latestRelease := releases[1]
+            tag := latestRelease.tag_name
+            isPrerelease := latestRelease.prerelease
+            releaseNotes := latestRelease.body
+
+            ; バージョン番号の抽出
+            latestVersion := RegExReplace(tag, "^v")
+
+            WriteLog("Latest version: " . latestVersion)
+            WriteLog("Is prerelease: " . (isPrerelease ? "Yes" : "No"))
+            WriteLog("Current version: " . VERSION)
+
+            if (latestVersion != VERSION) {
+                ShowUpdateNotification(latestVersion, releaseNotes, isPrerelease)
+            }
+
+        } catch e {
+            WriteLog("Error: " . (IsObject(e) ? "JSON parsing failed" : e), true)
         }
-        
-    } catch e {
-        WriteLog("Error: " . (IsObject(e) ? "JSON parsing failed" : e), true)
     }
-}
 
-;=========================================
-; 通知GUI関数（最小限の機能）
-;=========================================
-; ShowUpdateNotification(latestVersion, releaseNotes, isPrerelease) {
-;     Gui, UpdateNotify:New, +AlwaysOnTop
-;     Gui, Font, s12, Segoe UI
-    
-;     ; ヘッダー
-;     ; if (FileExist(A_ScriptDir . "\assets\update-icon.png")) {
-;     ;     Gui, Add, Picture, x10 y10 w32 h32, %A_ScriptDir%\assets\update-icon.png
-;     ; }
-;     Gui, Add, Text, x50 y15 cBlue, % "New Version Available: v" . latestVersion
-    
-;     ; ボタン
-;     Gui, Add, Button, x10 y290 w120 h30 gAutoUpdate, Auto Update
-;     Gui, Add, Button, x140 y290 w120 h30 gOpenReleasePage, Download Page
-;     Gui, Add, Button, x270 y290 w120 h30 gRemindLater, Remind Later
-    
-;     ; 設定
-;     Gui, Add, CheckBox, x10 y330 vSkipPrerelease, Skip pre-release versions
-    
-;     Gui, Show,, Update Available
-; }
+    ;=========================================
+    ; 通知GUI関数（最小限の機能）
+    ;=========================================
+    ; ShowUpdateNotification(latestVersion, releaseNotes, isPrerelease) {
+    ;     Gui, UpdateNotify:New, +AlwaysOnTop
+    ;     Gui, Font, s12, Segoe UI
 
-ShowUpdateNotification(latestVersion, releaseNotes, isPrerelease) {
-    ; WriteLog("Starting ShowUpdateNotification")   ; debug
-    
-    try {
-        Gui, UpdateNotify:New, +AlwaysOnTop
-        ; WriteLog("Created GUI window")   ; debug
-        
-        Gui, Font, s12, Segoe UI
-        
-        ; バージョン情報
-        Gui, Add, Text, x10 y10, % "New Version Available: v" . latestVersion
+    ;     ; ヘッダー
+    ;     ; if (FileExist(A_ScriptDir . "\assets\update-icon.png")) {
+    ;     ;     Gui, Add, Picture, x10 y10 w32 h32, %A_ScriptDir%\assets\update-icon.png
+    ;     ; }
+    ;     Gui, Add, Text, x50 y15 cBlue, % "New Version Available: v" . latestVersion
 
-        Gui, Add, GroupBox, x10 y40 w680 h70, Version Info
-        Gui, Add, Text, x20 y60, % "Current: v" . VERSION
-        Gui, Add, Text, x20 y80, % "Latest: v" . latestVersion . (isPrerelease ? " (Beta)" : "")
-        
-        ; リリースノート
-        if (releaseNotes) {
-            Gui, Add, GroupBox, x10 y130 w680 h300, Release Notes
-            Gui, Add, Edit, x20 y150 w660 h280 ReadOnly, %releaseNotes%
+    ;     ; ボタン
+    ;     Gui, Add, Button, x10 y290 w120 h30 gAutoUpdate, Auto Update
+    ;     Gui, Add, Button, x140 y290 w120 h30 gOpenReleasePage, Download Page
+    ;     Gui, Add, Button, x270 y290 w120 h30 gRemindLater, Remind Later
+
+    ;     ; 設定
+    ;     Gui, Add, CheckBox, x10 y330 vSkipPrerelease, Skip pre-release versions
+
+    ;     Gui, Show,, Update Available
+    ; }
+
+    ShowUpdateNotification(latestVersion, releaseNotes, isPrerelease) {
+        ; WriteLog("Starting ShowUpdateNotification")   ; debug
+
+        try {
+            Gui, UpdateNotify: New, +AlwaysOnTop
+            ; WriteLog("Created GUI window")   ; debug
+
+            Gui, Font, s12, Segoe UI
+
+            ; バージョン情報
+            Gui, Add, Text, x10 y10, %"New Version Available: v" . latestVersion
+
+            Gui, Add, GroupBox, x10 y40 w680 h70, Version Info
+            Gui, Add, Text, x20 y60, %"Current: v" . VERSION
+            Gui, Add, Text, x20 y80, %"Latest: v" . latestVersion . (isPrerelease ? " (Beta)" : "")
+
+            ; リリースノート
+            if (releaseNotes) {
+                Gui, Add, GroupBox, x10 y130 w680 h300, Release Notes
+                Gui, Add, Edit, x20 y150 w660 h280 ReadOnly, %releaseNotes%
+            }
+
+            ; ボタン
+            Gui, Add, Button, x10 y440 w130 h30 gOpenReleasePage, Download Page
+            Gui, Add, Button, x140 y440 w120 h30 gRemindLater, Remind Later
+
+            ; WriteLog("Added all GUI elements")  ; デバッグログ
+
+            Gui, Show, , Update Available
+            ; WriteLog("GUI should be visible now")  ; デバッグログ
+
+        } catch e {
+            WriteLog("Error in ShowUpdateNotification: " . e, true)  ; エラーログ
         }
-        
-        ; ボタン
-        Gui, Add, Button, x10 y440 w130 h30 gOpenReleasePage, Download Page
-        Gui, Add, Button, x140 y440 w120 h30 gRemindLater, Remind Later
-        
-        ; WriteLog("Added all GUI elements")  ; デバッグログ
-        
-        Gui, Show,, Update Available
-        ; WriteLog("GUI should be visible now")  ; デバッグログ
-        
-    } catch e {
-        WriteLog("Error in ShowUpdateNotification: " . e, true)  ; エラーログ
     }
-}
 
-;=========================================
-; GUIイベントハンドラ
-;=========================================
-; AutoUpdate:
-;     Gui, UpdateNotify:Destroy
-;     ; TODO: 自動アップデート機能の実装
-;     WriteLog("Auto update clicked")
-; return
+    ;=========================================
+    ; GUIイベントハンドラ
+    ;=========================================
+    ; AutoUpdate:
+    ;     Gui, UpdateNotify:Destroy
+    ;     ; TODO: 自動アップデート機能の実装
+    ;     WriteLog("Auto update clicked")
+    ; return
 
 OpenReleasePage:
     WriteLog("OpenReleasePage clicked")  ; デバッグログ
-    Gui, UpdateNotify:Destroy
-    Run, https://github.com/deep-dive-713/AHK-Tools/releases/latest
-return
+    Gui, UpdateNotify: Destroy
+    Run, https: // github.com / deep - dive - 713 / AHK - Tools / releases / latest
+    return
 
 RemindLater:
     WriteLog("RemindLater clicked")  ; デバッグログ
-    Gui, UpdateNotify:Destroy
-return
+    Gui, UpdateNotify: Destroy
+    return
 
 UpdateNotifyGuiClose:
 UpdateNotifyGuiEscape:
     WriteLog("GUI closed")  ; デバッグログ
-    Gui, UpdateNotify:Destroy
-return
+    Gui, UpdateNotify: Destroy
+    return
